@@ -386,9 +386,6 @@ textarea {
 #script p strong {
   font-weight: 800;
 }
-#script p.on strong {
-  color: var(--red);
-}
 #script h2 {
   font-weight: 800;
   font-size: calc(var(--fs) * 0.6);
