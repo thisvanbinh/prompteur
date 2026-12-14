@@ -1,4 +1,4 @@
-import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/source-sans-3/wght.css';
 import '@awesome.me/webawesome/dist/styles/themes/default.css';
 import '@awesome.me/webawesome/dist/components/slider/slider.js';
 import '@awesome.me/webawesome/dist/components/radio-group/radio-group.js';
@@ -22,6 +22,7 @@ import {
   type Settings,
   type Script,
   type Width,
+  type Theme,
 } from './store';
 
 // ---------- helpers ----------
@@ -35,18 +36,24 @@ const WIDTHS: Record<Width, string> = { narrow: '640px', medium: '860px', wide: 
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const html = document.documentElement;
-  html.classList.toggle('wa-dark', darkQuery.matches);
-  html.classList.toggle('wa-light', !darkQuery.matches);
+  const dark = st.theme === 'dark' || st.theme === 'hc' || (st.theme === 'auto' && darkQuery.matches);
+  html.classList.toggle('wa-dark', dark);
+  html.classList.toggle('wa-light', !dark);
+  html.classList.toggle('hc', st.theme === 'hc');
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('media', 'all'));
+  const bg = st.theme === 'hc' ? '#000000' : dark ? '#0e0e0e' : '#ffffff';
+  const metas = document.querySelectorAll('meta[name="theme-color"]');
+  metas.forEach((m, i) => (i === 0 ? m.setAttribute('content', bg) : m.remove()));
 }
-applyTheme();
-darkQuery.addEventListener('change', applyTheme);
-
 // ---------- state ----------
 let st: Settings = loadSettings();
+applyTheme();
+darkQuery.addEventListener('change', applyTheme);
 const fromLink = fromHash(location.hash, st);
 if (fromLink) {
   st = fromLink;
   saveSettings(st);
+  applyTheme();
   history.replaceState(null, '', location.pathname + location.search);
 }
 let { scripts, current } = loadScripts();
@@ -73,6 +80,10 @@ const wpmEl = $<WaValue>('wpm');
 const lineEl = $<WaValue>('line');
 const cdEl = $<WaValue>('cd');
 const widthEl = $<WaValue>('width');
+const ltrEl = $<WaValue>('ltr');
+const wspEl = $<WaValue>('wsp');
+const dimEl = $<WaValue>('dim');
+const themeEl = $<WaValue>('theme');
 const drawer = $<WaValue>('drawer');
 const dialog = $<WaValue>('confirm');
 const select = $<WaValue>('script-list');
@@ -141,6 +152,12 @@ function ui() {
     'w-narrow': l.narrow,
     'w-medium': l.medium,
     'w-wide': l.wide,
+    'dim-on': l.on,
+    'dim-off': l.off,
+    'th-auto': l.thAuto,
+    'th-light': l.thLight,
+    'th-dark': l.thDark,
+    'th-hc': l.thHc,
     't-skip': st.ui === 'fr' ? 'Aller au contenu' : 'Skip to content',
   };
   for (const [id, v] of Object.entries(text)) $(id).textContent = v;
@@ -152,6 +169,8 @@ function ui() {
   dialog.label = l.delTitle;
   cdEl.label = l.countdown;
   widthEl.label = l.width;
+  dimEl.label = l.dim;
+  themeEl.label = l.theme;
   $('lang').setAttribute('aria-label', l.langLabel);
   document.querySelectorAll<HTMLButtonElement>('[data-ui]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ui === st.ui)));
   $('copied').textContent = '';
@@ -167,6 +186,8 @@ function labels() {
   lhEl.label = `${l.lh} · ${st.lh.toFixed(1)}`;
   wpmEl.label = `${l.sp} · ${st.wpm} ${l.wpm}`;
   lineEl.label = `${l.line} · ${st.line} %`;
+  ltrEl.label = `${l.ltr} · ${Math.round(st.ltr * 100)} %`;
+  wspEl.label = `${l.wsp} · ${Math.round(st.wsp * 100)} %`;
 }
 
 function applyView() {
@@ -175,6 +196,9 @@ function applyView() {
   r.setProperty('--lh', String(st.lh));
   r.setProperty('--col', WIDTHS[st.width]);
   r.setProperty('--read-line', st.line + 'vh');
+  r.setProperty('--ltr', st.ltr + 'em');
+  r.setProperty('--wsp', st.wsp + 'em');
+  document.documentElement.dataset.dim = st.dim ? 'on' : 'off';
   const set = (el: WaValue, v: number | string) => {
     if (String(el.value) !== String(v)) el.value = v;
   };
@@ -184,6 +208,10 @@ function applyView() {
   set(lineEl, st.line);
   set(cdEl, String(st.cd));
   set(widthEl, st.width);
+  set(ltrEl, st.ltr);
+  set(wspEl, st.wsp);
+  set(dimEl, st.dim ? 'on' : 'off');
+  set(themeEl, st.theme);
   labels();
   measure();
 }
@@ -418,7 +446,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-ui]').forEach(
       ui();
     }),
 );
-const bindNum = (el: WaValue, key: 'fs' | 'lh' | 'wpm' | 'line') =>
+const bindNum = (el: WaValue, key: 'fs' | 'lh' | 'wpm' | 'line' | 'ltr' | 'wsp') =>
   el.addEventListener('input', () => {
     const v = Number(el.value);
     if (!Number.isFinite(v)) return;
@@ -432,6 +460,18 @@ bindNum(fsEl, 'fs');
 bindNum(lhEl, 'lh');
 bindNum(wpmEl, 'wpm');
 bindNum(lineEl, 'line');
+bindNum(ltrEl, 'ltr');
+bindNum(wspEl, 'wsp');
+dimEl.addEventListener('change', () => {
+  st.dim = dimEl.value === 'on';
+  saveSettings(st);
+  applyView();
+});
+themeEl.addEventListener('change', () => {
+  st.theme = themeEl.value as Theme;
+  saveSettings(st);
+  applyTheme();
+});
 cdEl.addEventListener('change', () => {
   st.cd = Number(cdEl.value);
   saveSettings(st);

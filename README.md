@@ -53,7 +53,7 @@ Stack:
 
 - Vite and TypeScript, no framework.
 - [Web Awesome](https://webawesome.com) components for the slider, radio group, select, drawer and dialog. Only the components used are imported.
-- Archivo is self-hosted through `@fontsource-variable/archivo`.
+- Source Sans 3 is self-hosted through `@fontsource-variable/source-sans-3`. Readability settings: text size to 120 px, line spacing, letter and word spacing, dimming on or off, and a theme choice with a high-contrast option.
 - `vite-plugin-pwa` makes the app installable and usable offline.
 
 Files:

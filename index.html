@@ -86,7 +86,7 @@
     <template id="settings-tpl">
       <div class="settings" id="settings">
         <div class="core" id="core">
-          <wa-slider id="fs" min="20" max="80" step="2" size="s"></wa-slider>
+          <wa-slider id="fs" min="20" max="120" step="2" size="s"></wa-slider>
           <wa-slider id="lh" min="1.2" max="2.4" step="0.1" size="s"></wa-slider>
           <wa-slider id="wpm" min="80" max="220" step="5" size="s"></wa-slider>
         </div>
@@ -103,6 +103,18 @@
             <wa-radio appearance="button" value="wide" id="w-wide"></wa-radio>
           </wa-radio-group>
           <p class="hint" id="t-narrow-hint"></p>
+          <wa-slider id="ltr" min="0" max="0.12" step="0.01" with-tooltip></wa-slider>
+          <wa-slider id="wsp" min="0" max="0.5" step="0.05" with-tooltip></wa-slider>
+          <wa-radio-group id="dim" orientation="horizontal">
+            <wa-radio appearance="button" value="on" id="dim-on"></wa-radio>
+            <wa-radio appearance="button" value="off" id="dim-off"></wa-radio>
+          </wa-radio-group>
+          <wa-radio-group id="theme" orientation="horizontal">
+            <wa-radio appearance="button" value="auto" id="th-auto"></wa-radio>
+            <wa-radio appearance="button" value="light" id="th-light"></wa-radio>
+            <wa-radio appearance="button" value="dark" id="th-dark"></wa-radio>
+            <wa-radio appearance="button" value="hc" id="th-hc"></wa-radio>
+          </wa-radio-group>
           <button class="btn" id="copy-link" type="button"></button>
           <p class="hint" id="copied" role="status"></p>
         </div>

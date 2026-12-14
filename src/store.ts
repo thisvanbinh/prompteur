@@ -2,6 +2,7 @@
 import type { Lang } from './i18n';
 
 export type Width = 'narrow' | 'medium' | 'wide';
+export type Theme = 'auto' | 'light' | 'dark' | 'hc';
 
 export interface Settings {
   ui: Lang;
@@ -11,6 +12,10 @@ export interface Settings {
   cd: number; // countdown seconds: 0, 3 or 5
   line: number; // reading line, % of viewport height from the top
   width: Width;
+  ltr: number; // letter spacing, em
+  wsp: number; // extra word spacing, em
+  dim: boolean; // dim the paragraphs that are not being read
+  theme: Theme;
 }
 
 export interface Script {
@@ -40,17 +45,20 @@ export const ls = {
 };
 
 export const LIMITS = {
-  fs: [20, 80, 2],
+  fs: [20, 120, 2],
   lh: [1.2, 2.4, 0.1],
   wpm: [80, 220, 5],
   line: [20, 60, 5],
+  ltr: [0, 0.12, 0.01],
+  wsp: [0, 0.5, 0.05],
 } as const;
 
-const clamp = (n: number, [lo, hi]: readonly [number, number, number]) => Math.min(hi, Math.max(lo, n));
+const clamp = (n: number, [lo, hi, step]: readonly [number, number, number]) =>
+  Math.round(Math.min(hi, Math.max(lo, n)) / step) * step === 0 ? 0 : Number((Math.round(Math.min(hi, Math.max(lo, n)) / step) * step).toFixed(2));
 
 export function defaults(): Settings {
   const ui: Lang = (navigator.language || 'fr').toLowerCase().startsWith('en') ? 'en' : 'fr';
-  return { ui, fs: 36, lh: 1.5, wpm: 140, cd: 3, line: 40, width: 'wide' };
+  return { ui, fs: 36, lh: 1.5, wpm: 140, cd: 3, line: 40, width: 'narrow', ltr: 0.01, wsp: 0.05, dim: true, theme: 'auto' };
 }
 
 /** Coerce anything (stored JSON, URL hash) into valid settings. */
@@ -58,13 +66,16 @@ export function sanitize(raw: Partial<Record<keyof Settings, unknown>>, base: Se
   const s = { ...base };
   const num = (v: unknown) => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
   if (raw.ui === 'fr' || raw.ui === 'en') s.ui = raw.ui;
-  for (const k of ['fs', 'lh', 'wpm', 'line'] as const) {
+  for (const k of ['fs', 'lh', 'wpm', 'line', 'ltr', 'wsp'] as const) {
     const n = num(raw[k]);
     if (Number.isFinite(n)) s[k] = clamp(n, LIMITS[k]);
   }
   const cd = num(raw.cd);
   if (cd === 0 || cd === 3 || cd === 5) s.cd = cd;
   if (raw.width === 'narrow' || raw.width === 'medium' || raw.width === 'wide') s.width = raw.width;
+  if (raw.dim === true || raw.dim === '1') s.dim = true;
+  if (raw.dim === false || raw.dim === '0') s.dim = false;
+  if (raw.theme === 'auto' || raw.theme === 'light' || raw.theme === 'dark' || raw.theme === 'hc') s.theme = raw.theme;
   return s;
 }
 
@@ -101,6 +112,10 @@ export function toHash(s: Settings): string {
     cd: String(s.cd),
     line: String(s.line),
     width: s.width,
+    ltr: String(s.ltr),
+    wsp: String(s.wsp),
+    dim: s.dim ? '1' : '0',
+    theme: s.theme,
   });
   return '#' + p.toString();
 }
@@ -109,7 +124,7 @@ export function fromHash(hash: string, base: Settings): Settings | null {
   if (!hash || hash.length < 2) return null;
   const p = new URLSearchParams(hash.slice(1));
   const raw: Record<string, string> = {};
-  for (const k of ['ui', 'fs', 'lh', 'wpm', 'cd', 'line', 'width']) {
+  for (const k of ['ui', 'fs', 'lh', 'wpm', 'cd', 'line', 'width', 'ltr', 'wsp', 'dim', 'theme']) {
     const v = p.get(k);
     if (v != null) raw[k] = v;
   }
