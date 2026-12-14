@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr" class="wa-theme-default wa-palette-default wa-brand-red wa-light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Prompteur</title>
+    <meta name="description" content="Un prompteur simple pour répéter une intro d'entretien ou un pitch. Votre texte reste dans votre navigateur." />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://prompteur.callmebean.io/" />
+    <meta property="og:site_name" content="Prompteur" />
+    <meta property="og:title" content="Prompteur" />
+    <meta property="og:description" content="Répétez votre intro d'entretien ou votre pitch en grand, à votre rythme. Votre texte reste dans votre navigateur." />
+    <meta property="og:image" content="https://prompteur.callmebean.io/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale:alternate" content="en_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main" id="t-skip">Aller au contenu</a>
+    <header>
+      <div class="bar">
+        <span class="brand">Prompteur</span>
+        <div class="ctrls" id="ctrls" hidden>
+          <button class="btn" id="edit" type="button"></button>
+          <div class="inline-settings" id="inline-slot"></div>
+          <button class="btn" id="open-settings" type="button" aria-haspopup="dialog"></button>
+          <button class="btn red" id="play" type="button"></button>
+        </div>
+        <div class="end">
+          <div class="seg" role="group" id="lang" aria-label="Langue / Language">
+            <button type="button" data-ui="fr" lang="fr">FR</button><button type="button" data-ui="en" lang="en">EN</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section id="input" aria-labelledby="t-h1">
+        <h1 id="t-h1"></h1>
+        <p class="lead" id="t-lead"></p>
+
+        <div class="scripts">
+          <wa-select id="script-list" size="m"></wa-select>
+          <button class="btn" id="new" type="button"></button>
+          <button class="btn" id="export" type="button"></button>
+          <button class="btn" id="delete" type="button"></button>
+        </div>
+
+        <div class="drop" id="drop">
+          <label for="text" class="sr-only" id="t-text-label"></label>
+          <textarea id="text" spellcheck="false"></textarea>
+        </div>
+        <div class="row">
+          <button class="btn red" id="go" type="button"></button>
+          <label class="btn file"><span id="t-file"></span><input type="file" id="file" accept=".md,.markdown,.txt,text/plain,text/markdown" /></label>
+          <button class="btn" id="sample" type="button"></button>
+          <button class="btn" id="clear" type="button"></button>
+          <span class="small" id="count" role="status"></span>
+        </div>
+        <ul class="rules" id="rules"></ul>
+        <p class="rules remote" id="t-remote"></p>
+        <p class="privacy" id="t-priv"></p>
+      </section>
+
+      <section id="view" hidden>
+        <p class="meta" id="meta"></p>
+        <div id="script"></div>
+        <div class="band" id="band" aria-hidden="true"></div>
+      </section>
+    </main>
+
+    <div class="countdown" id="countdown" hidden aria-live="assertive"></div>
+
+    <wa-drawer id="drawer" light-dismiss>
+      <div id="drawer-slot"></div>
+    </wa-drawer>
+
+    <!-- One set of settings controls. It sits in the header on wide screens and moves into the drawer otherwise. -->
+    <template id="settings-tpl">
+      <div class="settings" id="settings">
+        <div class="core" id="core">
+          <wa-slider id="fs" min="20" max="80" step="2" size="s"></wa-slider>
+          <wa-slider id="lh" min="1.2" max="2.4" step="0.1" size="s"></wa-slider>
+          <wa-slider id="wpm" min="80" max="220" step="5" size="s"></wa-slider>
+        </div>
+        <div class="more" id="more">
+          <wa-radio-group id="cd" orientation="horizontal">
+            <wa-radio appearance="button" value="0" id="cd-0"></wa-radio>
+            <wa-radio appearance="button" value="3">3 s</wa-radio>
+            <wa-radio appearance="button" value="5">5 s</wa-radio>
+          </wa-radio-group>
+          <wa-slider id="line" min="20" max="60" step="5" with-tooltip></wa-slider>
+          <wa-radio-group id="width" orientation="horizontal">
+            <wa-radio appearance="button" value="narrow" id="w-narrow"></wa-radio>
+            <wa-radio appearance="button" value="medium" id="w-medium"></wa-radio>
+            <wa-radio appearance="button" value="wide" id="w-wide"></wa-radio>
+          </wa-radio-group>
+          <p class="hint" id="t-narrow-hint"></p>
+          <button class="btn" id="copy-link" type="button"></button>
+          <p class="hint" id="copied" role="status"></p>
+        </div>
+      </div>
+    </template>
+
+    <wa-dialog id="confirm">
+      <p id="t-del-body"></p>
+      <div slot="footer" class="row tight">
+        <button class="btn" id="del-cancel" type="button"></button>
+        <button class="btn red" id="del-ok" type="button"></button>
+      </div>
+    </wa-dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

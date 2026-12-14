@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>.bg{fill:#fff}.ink{fill:#111}.dim{fill:#b5b5b5}@media (prefers-color-scheme:dark){.bg{fill:#0e0e0e}.ink{fill:#f2f2f2}.dim{fill:#555}}</style>
+  <rect class="bg" width="64" height="64" rx="10"/>
+  <rect fill="#e4002b" width="64" height="10" rx="0"/>
+  <rect class="dim" x="12" y="22" width="34" height="6"/>
+  <rect class="ink" x="12" y="33" width="40" height="8"/>
+  <rect class="dim" x="12" y="46" width="26" height="6"/>
+</svg>
